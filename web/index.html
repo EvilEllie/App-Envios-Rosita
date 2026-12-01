@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Paquetería Rosita: cotiza tus envíos.">
+
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Paquetería Rosita">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <link rel="icon" href="img/corazon.svg" type="image/svg+xml">
+
+  <title>Paquetería Rosita</title>
+  <link rel="manifest" href="manifest.json">
+
+  <style>
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: #f9c5d8;
+    }
+
+    /* Cursor de corazón como en la web. Flutter pone el cursor en línea y esto lo reemplaza. */
+    body {
+      cursor: url("img/cursor.svg") 11 11, auto !important;
+    }
+
+    body[style*="cursor: text"] {
+      cursor: url("img/cursor-texto.svg") 8 12, text !important;
+    }
+  </style>
+</head>
+<body>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

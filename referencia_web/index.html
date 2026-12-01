@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Paquetería Rosita</title>
+  <link rel="icon" href="img/corazon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+
+  <div id="pantalla-login" class="pantalla-login oculto">
+    <div class="ventana ventana-login">
+      <div class="barra-titulo">
+        <span class="titulo-ventana"><img src="img/corazon.svg" alt="">Te damos la bienvenida</span>
+      </div>
+      <div class="cuerpo-login">
+        <img class="ilustracion-login" src="img/sobre.svg" alt="">
+        <form id="form-login" class="form-login" novalidate>
+          <h1 class="texto-brillo">¡Hola de nuevo!</h1>
+          <label for="login-usuario">Número de control</label>
+          <input id="login-usuario" class="campo" type="text" autocomplete="username" autocapitalize="characters">
+          <label for="login-password">Contraseña</label>
+          <input id="login-password" class="campo" type="password" autocomplete="current-password">
+          <p id="login-aviso" class="aviso-campo"></p>
+          <div class="fila-botones">
+            <button type="submit" class="boton boton-principal">Entrar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="escritorio" class="escritorio oculto">
+    <div id="area-ventanas" class="area-ventanas">
+
+      <div class="iconos-escritorio">
+        <button type="button" class="icono-escritorio" data-abrir="nueva">
+          <img src="img/paquete.svg" alt=""><span>Nueva cotización</span>
+        </button>
+        <button type="button" class="icono-escritorio" data-abrir="lista">
+          <img src="img/carpeta.svg" alt=""><span>Mis cotizaciones</span>
+        </button>
+        <button type="button" class="icono-escritorio" data-abrir="perfil">
+          <img src="img/perfil.svg" alt=""><span>Mi perfil</span>
+        </button>
+        <button type="button" class="icono-escritorio" data-abrir="tarifas">
+          <img src="img/tarifas.svg" alt=""><span>Tarifas</span>
+        </button>
+        <button type="button" class="icono-escritorio" data-abrir="registro">
+          <img src="img/registro.svg" alt=""><span>Registro</span>
+        </button>
+      </div>
+
+      <section class="ventana ventana-ancha" data-ventana="nueva" data-titulo="Nueva cotización" data-icono="img/paquete.svg">
+        <div class="barra-titulo">
+          <span class="titulo-ventana"><img src="img/paquete.svg" alt="">Nueva cotización</span>
+          <div class="botones-titulo">
+            <button type="button" data-accion="minimizar" aria-label="Minimizar"><span class="simbolo-minimizar"></span></button>
+            <button type="button" data-accion="maximizar" aria-label="Maximizar"><span class="simbolo-maximizar"></span></button>
+            <button type="button" data-accion="cerrar" aria-label="Cerrar"><span class="simbolo-cerrar"></span></button>
+          </div>
+        </div>
+        <div class="cuerpo-ventana">
+          <div class="cotizador">
+            <form id="form-nueva" class="form-cotizacion" novalidate>
+              <fieldset class="grupo">
+                <legend>Medidas de cada paquete (cm)</legend>
+                <div class="fila-medidas">
+                  <div>
+                    <label for="nueva-largo">Largo</label>
+                    <input id="nueva-largo" name="largo" class="campo" type="number" min="0" step="any" inputmode="decimal">
+                  </div>
+                  <div>
+                    <label for="nueva-alto">Alto</label>
+                    <input id="nueva-alto" name="alto" class="campo" type="number" min="0" step="any" inputmode="decimal">
+                  </div>
+                  <div>
+                    <label for="nueva-ancho">Ancho</label>
+                    <input id="nueva-ancho" name="ancho" class="campo" type="number" min="0" step="any" inputmode="decimal">
+                  </div>
+                </div>
+              </fieldset>
+              <fieldset class="grupo">
+                <legend>Envío</legend>
+                <div class="fila-dos">
+                  <div>
+                    <label for="nueva-tipo">Tipo de envío</label>
+                    <select id="nueva-tipo" name="tipo_envio" class="campo">
+                      <option value="Basico">Básico</option>
+                      <option value="Express">Express</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="nueva-region">Región</label>
+                    <select id="nueva-region" name="region_envio" class="campo">
+                      <option value="Nacional">Nacional</option>
+                      <option value="Internacional">Internacional</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="fila-dos">
+                  <div>
+                    <label for="nueva-paquetes">Número de paquetes</label>
+                    <input id="nueva-paquetes" name="numero_paquetes" class="campo" type="number" min="1" step="1" value="1" inputmode="numeric">
+                  </div>
+                </div>
+                <label for="nueva-referencia">Referencia <span class="opcional">(opcional)</span></label>
+                <input id="nueva-referencia" name="referencia" class="campo" type="text" maxlength="200">
+              </fieldset>
+              <div class="aviso-campo" data-aviso></div>
+              <div class="fila-botones">
+                <button type="button" id="boton-calcular" class="boton">Calcular</button>
+                <button type="submit" id="boton-guardar" class="boton boton-principal">Guardar cotización</button>
+              </div>
+            </form>
+            <div id="resultado-nueva" class="resultado"></div>
+          </div>
+        </div>
+        <div class="barra-estado"><span id="estado-nueva">Listo</span></div>
+      </section>
+
+      <section class="ventana ventana-lista" data-ventana="lista" data-titulo="Mis cotizaciones" data-icono="img/carpeta.svg">
+        <div class="barra-titulo">
+          <span class="titulo-ventana"><img src="img/carpeta.svg" alt="">Mis cotizaciones</span>
+          <div class="botones-titulo">
+            <button type="button" data-accion="minimizar" aria-label="Minimizar"><span class="simbolo-minimizar"></span></button>
+            <button type="button" data-accion="maximizar" aria-label="Maximizar"><span class="simbolo-maximizar"></span></button>
+            <button type="button" data-accion="cerrar" aria-label="Cerrar"><span class="simbolo-cerrar"></span></button>
+          </div>
+        </div>
+        <div class="cuerpo-ventana">
+          <div class="barra-herramientas">
+            <button type="button" id="boton-actualizar-lista" class="boton">Actualizar</button>
+            <button type="button" class="boton" data-abrir="nueva">Nueva cotización</button>
+          </div>
+          <div id="contenedor-tabla" class="contenedor-tabla">
+            <table class="tabla">
+              <thead>
+                <tr>
+                  <th scope="col">ID</th>
+                  <th scope="col">Fecha</th>
+                  <th scope="col">Referencia</th>
+                  <th scope="col">Tipo</th>
+                  <th scope="col">Región</th>
+                  <th scope="col" class="celda-numero">Paquetes</th>
+                  <th scope="col" class="celda-numero">Total</th>
+                  <th scope="col">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="cuerpo-tabla"></tbody>
+            </table>
+          </div>
+          <div id="lista-vacia" class="lista-vacia oculto">
+            <img src="img/carpeta.svg" alt="">
+            <p class="texto-brillo">Tu carpeta está vacía</p>
+            <button type="button" class="boton boton-principal" data-abrir="nueva">Hacer mi primera cotización</button>
+          </div>
+        </div>
+        <div class="barra-estado"><span id="estado-lista">Listo</span></div>
+      </section>
+
+      <section class="ventana ventana-chica" data-ventana="detalle" data-titulo="Detalle" data-icono="img/paquete.svg">
+        <div class="barra-titulo">
+          <span class="titulo-ventana"><img src="img/paquete.svg" alt=""><span data-texto-titulo>Detalle</span></span>
+          <div class="botones-titulo">
+            <button type="button" data-accion="minimizar" aria-label="Minimizar"><span class="simbolo-minimizar"></span></button>
+            <button type="button" data-accion="maximizar" aria-label="Maximizar"><span class="simbolo-maximizar"></span></button>
+            <button type="button" data-accion="cerrar" aria-label="Cerrar"><span class="simbolo-cerrar"></span></button>
+          </div>
+        </div>
+        <div class="cuerpo-ventana">
+          <div id="contenido-detalle"></div>
+          <div class="fila-botones">
+            <button type="button" id="detalle-editar" class="boton">Editar</button>
+            <button type="button" id="detalle-eliminar" class="boton">Eliminar</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="ventana ventana-ancha" data-ventana="editar" data-titulo="Editar" data-icono="img/paquete.svg">
+        <div class="barra-titulo">
+          <span class="titulo-ventana"><img src="img/paquete.svg" alt=""><span data-texto-titulo>Editar</span></span>
+          <div class="botones-titulo">
+            <button type="button" data-accion="minimizar" aria-label="Minimizar"><span class="simbolo-minimizar"></span></button>
+            <button type="button" data-accion="maximizar" aria-label="Maximizar"><span class="simbolo-maximizar"></span></button>
+            <button type="button" data-accion="cerrar" aria-label="Cerrar"><span class="simbolo-cerrar"></span></button>
+          </div>
+        </div>
+        <div class="cuerpo-ventana">
+          <div class="cotizador">
+            <form id="form-editar" class="form-cotizacion" novalidate>
+              <fieldset class="grupo">
+                <legend>Medidas de cada paquete (cm)</legend>
+                <div class="fila-medidas">
+                  <div>
+                    <label for="editar-largo">Largo</label>
+                    <input id="editar-largo" name="largo" class="campo" type="number" min="0" step="any" inputmode="decimal">
+                  </div>
+                  <div>
+                    <label for="editar-alto">Alto</label>
+                    <input id="editar-alto" name="alto" class="campo" type="number" min="0" step="any" inputmode="decimal">
+                  </div>
+                  <div>
+                    <label for="editar-ancho">Ancho</label>
+                    <input id="editar-ancho" name="ancho" class="campo" type="number" min="0" step="any" inputmode="decimal">
+                  </div>
+                </div>
+              </fieldset>
+              <fieldset class="grupo">
+                <legend>Envío</legend>
+                <div class="fila-dos">
+                  <div>
+                    <label for="editar-tipo">Tipo de envío</label>
+                    <select id="editar-tipo" name="tipo_envio" class="campo">
+                      <option value="Basico">Básico</option>
+                      <option value="Express">Express</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="editar-region">Región</label>
+                    <select id="editar-region" name="region_envio" class="campo">
+                      <option value="Nacional">Nacional</option>
+                      <option value="Internacional">Internacional</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="fila-dos">
+                  <div>
+                    <label for="editar-paquetes">Número de paquetes</label>
+                    <input id="editar-paquetes" name="numero_paquetes" class="campo" type="number" min="1" step="1" inputmode="numeric">
+                  </div>
+                </div>
+                <label for="editar-referencia">Referencia <span class="opcional">(opcional)</span></label>
+                <input id="editar-referencia" name="referencia" class="campo" type="text" maxlength="200">
+              </fieldset>
+              <div class="aviso-campo" data-aviso></div>
+              <div class="fila-botones">
+                <button type="button" id="editar-cancelar" class="boton">Cancelar</button>
+                <button type="submit" id="editar-guardar" class="boton boton-principal">Guardar cambios</button>
+              </div>
+            </form>
+            <div id="resultado-editar" class="resultado"></div>
+          </div>
+        </div>
+        <div class="barra-estado"><span id="estado-editar">Listo</span></div>
+      </section>
+
+      <section class="ventana" data-ventana="perfil" data-titulo="Mi perfil" data-icono="img/perfil.svg">
+        <div class="barra-titulo">
+          <span class="titulo-ventana"><img src="img/perfil.svg" alt="">Mi perfil</span>
+          <div class="botones-titulo">
+            <button type="button" data-accion="minimizar" aria-label="Minimizar"><span class="simbolo-minimizar"></span></button>
+            <button type="button" data-accion="maximizar" aria-label="Maximizar"><span class="simbolo-maximizar"></span></button>
+            <button type="button" data-accion="cerrar" aria-label="Cerrar"><span class="simbolo-cerrar"></span></button>
+          </div>
+        </div>
+        <div class="cuerpo-ventana">
+          <div class="pestanas" role="tablist">
+            <button type="button" class="pestana activa" role="tab" data-pestana="datos" aria-selected="true">Mis datos</button>
+            <button type="button" class="pestana" role="tab" data-pestana="password" aria-selected="false">Contraseña</button>
+          </div>
+
+          <div class="panel-pestana" role="tabpanel" data-panel="datos">
+            <form id="form-perfil" novalidate>
+              <div class="fila-dos">
+                <div>
+                  <label for="perfil-numero">Número de control</label>
+                  <input id="perfil-numero" class="campo" type="text" readonly>
+                </div>
+                <div>
+                  <label for="perfil-nombre">Nombre completo</label>
+                  <input id="perfil-nombre" name="nombre_completo" class="campo" type="text" autocomplete="name">
+                </div>
+              </div>
+              <div class="fila-dos">
+                <div>
+                  <label for="perfil-email">Correo</label>
+                  <input id="perfil-email" name="email" class="campo" type="email" autocomplete="email">
+                </div>
+                <div>
+                  <label for="perfil-telefono">Teléfono</label>
+                  <input id="perfil-telefono" name="telefono" class="campo" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel">
+                </div>
+              </div>
+              <label for="perfil-direccion">Dirección</label>
+              <input id="perfil-direccion" name="direccion" class="campo" type="text" maxlength="150" autocomplete="street-address">
+              <div class="fila-tres">
+                <div>
+                  <label for="perfil-ciudad">Ciudad</label>
+                  <input id="perfil-ciudad" name="ciudad" class="campo" type="text" autocomplete="address-level2">
+                </div>
+                <div>
+                  <label for="perfil-estado">Estado</label>
+                  <input id="perfil-estado" name="estado" class="campo" type="text" autocomplete="address-level1">
+                </div>
+                <div>
+                  <label for="perfil-cp">Código postal</label>
+                  <input id="perfil-cp" name="codigo_postal" class="campo" type="text" inputmode="numeric" maxlength="5" autocomplete="postal-code">
+                </div>
+              </div>
+              <div class="aviso-campo" data-aviso></div>
+              <div class="fila-botones">
+                <button type="button" id="perfil-deshacer" class="boton">Deshacer cambios</button>
+                <button type="submit" id="perfil-guardar" class="boton boton-principal">Guardar datos</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="panel-pestana oculto" role="tabpanel" data-panel="password">
+            <form id="form-password" class="form-password" novalidate>
+              <label for="password-actual">Contraseña actual</label>
+              <input id="password-actual" name="password_actual" class="campo" type="password" autocomplete="current-password">
+              <label for="password-nueva">Contraseña nueva</label>
+              <input id="password-nueva" name="password_nueva" class="campo" type="password" autocomplete="new-password">
+              <label for="password-confirmar">Confirmar contraseña nueva</label>
+              <input id="password-confirmar" name="password_confirmar" class="campo" type="password" autocomplete="new-password">
+              <div class="aviso-campo" data-aviso></div>
+              <div class="fila-botones">
+                <button type="submit" id="password-guardar" class="boton boton-principal">Cambiar contraseña</button>
+              </div>
+            </form>
+          </div>
+        </div>
+        <div class="barra-estado"><span id="estado-perfil">Listo</span></div>
+      </section>
+
+      <section class="ventana" data-ventana="tarifas" data-titulo="Tarifas" data-icono="img/tarifas.svg">
+        <div class="barra-titulo">
+          <span class="titulo-ventana"><img src="img/tarifas.svg" alt="">Tarifas</span>
+          <div class="botones-titulo">
+            <button type="button" data-accion="minimizar" aria-label="Minimizar"><span class="simbolo-minimizar"></span></button>
+            <button type="button" data-accion="maximizar" aria-label="Maximizar"><span class="simbolo-maximizar"></span></button>
+            <button type="button" data-accion="cerrar" aria-label="Cerrar"><span class="simbolo-cerrar"></span></button>
+          </div>
+        </div>
+        <div class="cuerpo-ventana">
+          <div id="contenido-tarifas" class="tarifas"></div>
+        </div>
+        <div class="barra-estado"><span id="estado-tarifas">Listo</span></div>
+      </section>
+
+      <section class="ventana ventana-ancha" data-ventana="registro" data-titulo="Registro de peticiones" data-icono="img/registro.svg">
+        <div class="barra-titulo">
+          <span class="titulo-ventana"><img src="img/registro.svg" alt="">Registro de peticiones</span>
+          <div class="botones-titulo">
+            <button type="button" data-accion="minimizar" aria-label="Minimizar"><span class="simbolo-minimizar"></span></button>
+            <button type="button" data-accion="maximizar" aria-label="Maximizar"><span class="simbolo-maximizar"></span></button>
+            <button type="button" data-accion="cerrar" aria-label="Cerrar"><span class="simbolo-cerrar"></span></button>
+          </div>
+        </div>
+        <div class="cuerpo-ventana cuerpo-registro">
+          <div class="barra-herramientas">
+            <button type="button" id="registro-limpiar" class="boton">Limpiar</button>
+          </div>
+          <div id="hoja-registro" class="hoja-registro"></div>
+        </div>
+        <div class="barra-estado"><span id="estado-registro">0 peticiones</span></div>
+      </section>
+
+      <div class="blinkies" aria-hidden="true">
+        <span class="blinkie">♥ envíos con amor ♥</span>
+        <span class="blinkie blinkie-estrellas">✧ cotiza bonito ✧</span>
+      </div>
+
+    </div>
+
+    <div id="menu-inicio" class="menu-inicio oculto">
+      <div class="menu-lateral"><span>Paquetería ♥</span></div>
+      <div class="menu-opciones">
+        <div id="menu-usuario" class="menu-usuario"></div>
+        <button type="button" class="opcion-menu" data-abrir="nueva"><img src="img/paquete.svg" alt="">Nueva cotización</button>
+        <button type="button" class="opcion-menu" data-abrir="lista"><img src="img/carpeta.svg" alt="">Mis cotizaciones</button>
+        <button type="button" class="opcion-menu" data-abrir="perfil"><img src="img/perfil.svg" alt="">Mi perfil</button>
+        <button type="button" class="opcion-menu" data-abrir="tarifas"><img src="img/tarifas.svg" alt="">Tarifas</button>
+        <button type="button" class="opcion-menu" data-abrir="registro"><img src="img/registro.svg" alt="">Registro</button>
+        <div class="separador-menu"></div>
+        <button type="button" id="boton-cerrar-sesion" class="opcion-menu"><img src="img/salir.svg" alt="">Cerrar sesión</button>
+      </div>
+    </div>
+
+    <footer class="barra-tareas">
+      <button type="button" id="boton-inicio" class="boton boton-inicio"><img src="img/corazon.svg" alt="">Inicio</button>
+      <div id="tareas" class="tareas"></div>
+      <div id="reloj" class="reloj"></div>
+    </footer>
+  </div>
+
+  <div id="capa-carga" class="capa capa-carga oculto">
+    <div class="ventana ventana-carga">
+      <div class="barra-titulo">
+        <span class="titulo-ventana"><img src="img/corazon.svg" alt="">Un momentito...</span>
+      </div>
+      <div class="cuerpo-carga">
+        <p id="texto-carga">Cargando...</p>
+        <div class="barra-progreso"><div class="relleno-progreso"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
