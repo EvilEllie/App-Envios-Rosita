@@ -54,6 +54,7 @@ class EstadoEscritorio extends State<Escritorio> {
   final minimizadas = <String>{};
   final maximizadas = <String>{};
   final posiciones = <String, Offset>{};
+  final tamanos = <String, Size>{};
   final llaves = <String, GlobalKey>{};
   final vecesAbierta = <String, int>{};
 
@@ -62,6 +63,8 @@ class EstadoEscritorio extends State<Escritorio> {
   String nombreUsuario = '';
   Size area = Size.zero;
   Offset inicioArrastre = Offset.zero;
+  Offset puntoRedimension = Offset.zero;
+  Rect inicioRedimension = Rect.zero;
   final llaveInicio = GlobalKey();
 
   @override
@@ -107,6 +110,9 @@ class EstadoEscritorio extends State<Escritorio> {
   }
 
   double anchoVentana(String nombre) {
+    if (tamanos[nombre] != null) {
+      return tamanos[nombre]!.width;
+    }
     final ancho = datosVentanas[nombre]!['ancho'] as double;
     return math.min(ancho, area.width - 16);
   }
@@ -214,6 +220,91 @@ class EstadoEscritorio extends State<Escritorio> {
     setState(() => posiciones[nombre] = Offset(x, y));
   }
 
+  void empezarRedimension(String nombre, DragStartDetails detalles) {
+    final caja = llaves[nombre]?.currentContext?.findRenderObject() as RenderBox?;
+    if (caja == null) {
+      return;
+    }
+    puntoRedimension = detalles.globalPosition;
+    inicioRedimension = posiciones[nombre]! & caja.size;
+  }
+
+  void redimensionar(String nombre, String lado, DragUpdateDetails detalles) {
+    const anchoMinimo = 240.0;
+    const altoMinimo = 120.0;
+    final dx = detalles.globalPosition.dx - puntoRedimension.dx;
+    final dy = detalles.globalPosition.dy - puntoRedimension.dy;
+
+    var izquierda = inicioRedimension.left;
+    var arriba = inicioRedimension.top;
+    var derecha = inicioRedimension.right;
+    var abajo = inicioRedimension.bottom;
+
+    if (lado.contains('izquierda')) {
+      izquierda = math.min(izquierda + dx, derecha - anchoMinimo);
+    }
+    if (lado.contains('derecha')) {
+      derecha = math.max(derecha + dx, izquierda + anchoMinimo);
+    }
+    if (lado.contains('arriba')) {
+      arriba = math.min(math.max(arriba + dy, 0.0), abajo - altoMinimo);
+    }
+    if (lado.contains('abajo')) {
+      abajo = math.max(abajo + dy, arriba + altoMinimo);
+    }
+
+    setState(() {
+      posiciones[nombre] = Offset(izquierda, arriba);
+      tamanos[nombre] = Size(derecha - izquierda, abajo - arriba);
+    });
+  }
+
+  Widget bordeRedimension(
+    String nombre,
+    String lado,
+    MouseCursor cursor, {
+    double? left,
+    double? top,
+    double? right,
+    double? bottom,
+    double? width,
+    double? height,
+  }) {
+    return Positioned(
+      left: left,
+      top: top,
+      right: right,
+      bottom: bottom,
+      width: width,
+      height: height,
+      child: MouseRegion(
+        cursor: cursor,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onPanStart: (detalles) => empezarRedimension(nombre, detalles),
+          onPanUpdate: (detalles) => redimensionar(nombre, lado, detalles),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> bordesRedimension(String nombre) {
+    const lado = SystemMouseCursors.resizeLeftRight;
+    const vertical = SystemMouseCursors.resizeUpDown;
+    const diagonal = SystemMouseCursors.resizeUpLeftDownRight;
+    const diagonalInversa = SystemMouseCursors.resizeUpRightDownLeft;
+    return [
+      bordeRedimension(nombre, 'izquierda', lado, left: 0, top: 5, bottom: 10, width: 4),
+      bordeRedimension(nombre, 'derecha', lado, right: 0, top: 5, bottom: 10, width: 4),
+      bordeRedimension(nombre, 'arriba', vertical, top: 0, left: 5, right: 5, height: 3),
+      bordeRedimension(nombre, 'abajo', vertical, bottom: 0, left: 10, right: 10, height: 4),
+      bordeRedimension(nombre, 'arriba-izquierda', diagonal, top: 0, left: 0, width: 5, height: 5),
+      bordeRedimension(nombre, 'arriba-derecha', diagonalInversa, top: 0, right: 0, width: 5, height: 5),
+      bordeRedimension(nombre, 'abajo-izquierda', diagonalInversa, bottom: 0, left: 0, width: 10, height: 10),
+      bordeRedimension(nombre, 'abajo-derecha', diagonal, bottom: 0, right: 0, width: 10, height: 10),
+    ];
+  }
+
   void tocarTarea(String nombre) {
     final estaAlFrente = ventanaActiva() == nombre;
     if (estaAlFrente) {
@@ -270,23 +361,30 @@ class EstadoEscritorio extends State<Escritorio> {
     final visible = abiertas.contains(nombre) && !minimizadas.contains(nombre);
     final llena = chica || maximizadas.contains(nombre);
     final posicion = posiciones[nombre] ?? const Offset(8, 8);
+    final tamano = llena ? null : tamanos[nombre];
 
     final ventana = Listener(
       onPointerDown: (_) => tocarVentana(nombre),
-      child: VentanaRetro(
-        key: llaves[nombre],
-        titulo: titulos[nombre]!,
-        icono: datosVentanas[nombre]!['icono'] as String,
-        activa: nombre == activa,
-        llenar: llena,
-        textoEstado: estados[nombre],
-        alMinimizar: () => minimizarVentana(nombre),
-        alMaximizar: chica ? null : () => alternarMaximizar(nombre),
-        alCerrar: () => cerrarVentana(nombre),
-        alEmpezarArrastre: llena ? null : (detalles) => empezarArrastre(nombre, detalles),
-        alArrastrar: llena ? null : (detalles) => arrastrarVentana(nombre, detalles),
-        alDobleClicTitulo: chica ? null : () => alternarMaximizar(nombre),
-        child: contenidoVentana(nombre),
+      child: Stack(
+        fit: StackFit.passthrough,
+        children: [
+          VentanaRetro(
+            key: llaves[nombre],
+            titulo: titulos[nombre]!,
+            icono: datosVentanas[nombre]!['icono'] as String,
+            activa: nombre == activa,
+            llenar: llena || tamano != null,
+            textoEstado: estados[nombre],
+            alMinimizar: () => minimizarVentana(nombre),
+            alMaximizar: chica ? null : () => alternarMaximizar(nombre),
+            alCerrar: () => cerrarVentana(nombre),
+            alEmpezarArrastre: llena ? null : (detalles) => empezarArrastre(nombre, detalles),
+            alArrastrar: llena ? null : (detalles) => arrastrarVentana(nombre, detalles),
+            alDobleClicTitulo: chica ? null : () => alternarMaximizar(nombre),
+            child: contenidoVentana(nombre),
+          ),
+          if (!llena) ...bordesRedimension(nombre),
+        ],
       ),
     );
 
@@ -297,10 +395,13 @@ class EstadoEscritorio extends State<Escritorio> {
       right: llena ? 0 : null,
       bottom: llena ? 0 : null,
       width: llena ? null : anchoVentana(nombre),
+      height: tamano?.height,
       child: Offstage(
         offstage: !visible,
         child: ConstrainedBox(
-          constraints: llena ? const BoxConstraints() : BoxConstraints(maxHeight: math.max(0, area.height - 16)),
+          constraints: llena || tamano != null
+              ? const BoxConstraints()
+              : BoxConstraints(maxHeight: math.max(0, area.height - 16)),
           child: ventana,
         ),
       ),

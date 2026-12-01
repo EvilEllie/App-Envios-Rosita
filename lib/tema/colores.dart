@@ -57,6 +57,10 @@ class Letras {
     return GoogleFonts.pixelifySans(fontSize: tamano, fontWeight: peso, color: color, shadows: sombras);
   }
 
+  static TextStyle numeros({double tamano = 20, Color color = Colores.tituloInicio}) {
+    return GoogleFonts.notoSans(fontSize: tamano, fontWeight: FontWeight.bold, color: color);
+  }
+
   static TextStyle consola({double tamano = 19, Color color = Colores.texto, double? alto = 1.15}) {
     return GoogleFonts.vt323(fontSize: tamano, color: color, height: alto);
   }
