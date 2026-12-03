@@ -11,6 +11,7 @@ import '../widgets/barra_tareas.dart';
 import '../widgets/dialogo_retro.dart';
 import '../widgets/retro.dart';
 import '../widgets/ventana_retro.dart';
+import 'nueva_cotizacion.dart';
 
 const datosVentanas = {
   'nueva': {'titulo': 'Nueva cotización', 'icono': 'assets/img/paquete.svg', 'ancho': 760.0},
@@ -353,7 +354,16 @@ class EstadoEscritorio extends State<Escritorio> {
     cerrarMenuInicio();
   }
 
+  void refrescarListaSiAbierta() {
+    if (ventanaAbierta('lista')) {
+      setState(() => vecesAbierta['lista'] = (vecesAbierta['lista'] ?? 0) + 1);
+    }
+  }
+
   Widget contenidoVentana(String nombre) {
+    if (nombre == 'nueva') {
+      return NuevaCotizacion(ponerEstado: (texto) => ponerEstado('nueva', texto), alGuardar: refrescarListaSiAbierta);
+    }
     return const SizedBox(height: 160);
   }
 
