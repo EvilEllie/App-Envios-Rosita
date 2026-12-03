@@ -16,6 +16,7 @@ import 'detalle_cotizacion.dart';
 import 'editar_cotizacion.dart';
 import 'mis_cotizaciones.dart';
 import 'nueva_cotizacion.dart';
+import 'perfil.dart';
 
 const datosVentanas = {
   'nueva': {'titulo': 'Nueva cotización', 'icono': 'assets/img/paquete.svg', 'ancho': 760.0},
@@ -66,6 +67,7 @@ class EstadoEscritorio extends State<Escritorio> {
   Map<String, dynamic>? cotizacionDetalle;
   Map<String, dynamic>? cotizacionEditando;
   int versionEdicion = 0;
+  int pedidosPassword = 0;
 
   int contadorAperturas = 0;
   bool menuAbierto = false;
@@ -339,6 +341,7 @@ class EstadoEscritorio extends State<Escritorio> {
   }
 
   void abrirPerfilEnPassword() {
+    setState(() => pedidosPassword = pedidosPassword + 1);
     abrirVentana('perfil');
   }
 
@@ -485,6 +488,14 @@ class EstadoEscritorio extends State<Escritorio> {
         alGuardado: alGuardarEdicion,
         alCancelar: () => cerrarVentana('editar'),
         alError: manejarErrorCotizacion,
+      );
+    }
+    if (nombre == 'perfil') {
+      return Perfil(
+        recargas: vecesAbierta['perfil'] ?? 0,
+        pedidosPassword: pedidosPassword,
+        ponerEstado: (texto) => ponerEstado('perfil', texto),
+        alActualizarUsuario: actualizarNombreMenu,
       );
     }
     return const SizedBox(height: 160);
