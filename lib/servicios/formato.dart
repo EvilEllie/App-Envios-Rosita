@@ -119,3 +119,10 @@ String normalizarTipo(dynamic tipo) {
 String nombreTipoEnvio(dynamic tipo) {
   return normalizarTipo(tipo) == 'Basico' ? 'Básico' : (tipo ?? '').toString();
 }
+
+String numeroATexto(dynamic valor) {
+  if (valor is num && valor == valor.truncate()) {
+    return valor.toInt().toString();
+  }
+  return valor == null ? '' : '$valor';
+}

@@ -11,11 +11,15 @@ import '../widgets/barra_tareas.dart';
 import '../widgets/dialogo_retro.dart';
 import '../widgets/retro.dart';
 import '../widgets/ventana_retro.dart';
+import '../servicios/api.dart';
+import 'detalle_cotizacion.dart';
+import 'editar_cotizacion.dart';
+import 'mis_cotizaciones.dart';
 import 'nueva_cotizacion.dart';
 
 const datosVentanas = {
   'nueva': {'titulo': 'Nueva cotización', 'icono': 'assets/img/paquete.svg', 'ancho': 760.0},
-  'lista': {'titulo': 'Mis cotizaciones', 'icono': 'assets/img/carpeta.svg', 'ancho': 960.0},
+  'lista': {'titulo': 'Mis cotizaciones', 'icono': 'assets/img/carpeta.svg', 'ancho': 1010.0},
   'detalle': {'titulo': 'Detalle', 'icono': 'assets/img/paquete.svg', 'ancho': 420.0},
   'editar': {'titulo': 'Editar', 'icono': 'assets/img/paquete.svg', 'ancho': 760.0},
   'perfil': {'titulo': 'Mi perfil', 'icono': 'assets/img/perfil.svg', 'ancho': 560.0},
@@ -58,6 +62,10 @@ class EstadoEscritorio extends State<Escritorio> {
   final tamanos = <String, Size>{};
   final llaves = <String, GlobalKey>{};
   final vecesAbierta = <String, int>{};
+
+  Map<String, dynamic>? cotizacionDetalle;
+  Map<String, dynamic>? cotizacionEditando;
+  int versionEdicion = 0;
 
   int contadorAperturas = 0;
   bool menuAbierto = false;
@@ -355,14 +363,129 @@ class EstadoEscritorio extends State<Escritorio> {
   }
 
   void refrescarListaSiAbierta() {
-    if (ventanaAbierta('lista')) {
+    if (ventanaAbierta('lista') && mounted) {
       setState(() => vecesAbierta['lista'] = (vecesAbierta['lista'] ?? 0) + 1);
+    }
+  }
+
+  void cerrarVentanasDeCotizacion(dynamic id) {
+    if (cotizacionDetalle != null && '${cotizacionDetalle!['id']}' == '$id' && ventanaAbierta('detalle')) {
+      cerrarVentana('detalle');
+    }
+    if (cotizacionEditando != null && '${cotizacionEditando!['id']}' == '$id' && ventanaAbierta('editar')) {
+      cerrarVentana('editar');
+    }
+  }
+
+  void manejarErrorCotizacion(dynamic error, dynamic id) {
+    mostrarErrorApi(error);
+    if (mounted && error is Map && error['codigo'] == 404) {
+      cerrarVentanasDeCotizacion(id);
+      refrescarListaSiAbierta();
+    }
+  }
+
+  void mostrarDetalle(Map<String, dynamic> cotizacion) {
+    setState(() {
+      cotizacionDetalle = cotizacion;
+      titulos['detalle'] = 'Cotización #${cotizacion['id']}';
+    });
+  }
+
+  Future<void> verCotizacion(dynamic id) async {
+    try {
+      final respuesta = await obtenerCotizacion(id);
+      if (!mounted) {
+        return;
+      }
+      mostrarDetalle(Map<String, dynamic>.from(respuesta['cotizacion']));
+      abrirVentana('detalle');
+    } catch (error) {
+      manejarErrorCotizacion(error, id);
+    }
+  }
+
+  Future<void> abrirEdicion(dynamic id) async {
+    try {
+      final respuesta = await obtenerCotizacion(id);
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        cotizacionEditando = Map<String, dynamic>.from(respuesta['cotizacion']);
+        versionEdicion = versionEdicion + 1;
+        titulos['editar'] = 'Editar cotización #${cotizacionEditando!['id']}';
+        estados['editar'] = 'Listo';
+      });
+      abrirVentana('editar');
+    } catch (error) {
+      manejarErrorCotizacion(error, id);
+    }
+  }
+
+  void alGuardarEdicion(Map<String, dynamic> cotizacion) {
+    if (!mounted) {
+      return;
+    }
+    cotizacionEditando = cotizacion;
+    if (cotizacionDetalle != null && '${cotizacionDetalle!['id']}' == '${cotizacion['id']}') {
+      mostrarDetalle(cotizacion);
+    }
+    refrescarListaSiAbierta();
+  }
+
+  Future<void> eliminarCotizacion(dynamic id) async {
+    final confirmar = await pedirConfirmacion(
+      'Eliminar cotización',
+      '¿Seguro que quieres eliminar la cotización #$id? Esta acción no se puede deshacer.',
+      'Eliminar',
+    );
+    if (!confirmar) {
+      return;
+    }
+    try {
+      final respuesta = await eliminarCotizacionApi(id);
+      if (mounted) {
+        cerrarVentanasDeCotizacion(id);
+        refrescarListaSiAbierta();
+      }
+      mostrarExito(respuesta['message'] ?? '');
+    } catch (error) {
+      manejarErrorCotizacion(error, id);
     }
   }
 
   Widget contenidoVentana(String nombre) {
     if (nombre == 'nueva') {
       return NuevaCotizacion(ponerEstado: (texto) => ponerEstado('nueva', texto), alGuardar: refrescarListaSiAbierta);
+    }
+    if (nombre == 'lista') {
+      return MisCotizaciones(
+        recargas: vecesAbierta['lista'] ?? 0,
+        maximizada: maximizadas.contains('lista'),
+        ponerEstado: (texto) => ponerEstado('lista', texto),
+        alNueva: () => abrirVentana('nueva'),
+        alVer: verCotizacion,
+        alEditar: abrirEdicion,
+        alEliminar: eliminarCotizacion,
+      );
+    }
+    if (nombre == 'detalle') {
+      return DetalleCotizacion(
+        cotizacion: cotizacionDetalle,
+        alEditar: () => abrirEdicion(cotizacionDetalle!['id']),
+        alEliminar: () => eliminarCotizacion(cotizacionDetalle!['id']),
+      );
+    }
+    if (nombre == 'editar') {
+      return EditarCotizacion(
+        cotizacion: cotizacionEditando,
+        version: versionEdicion,
+        ponerEstado: (texto) => ponerEstado('editar', texto),
+        alGuardado: alGuardarEdicion,
+        alCancelar: () => cerrarVentana('editar'),
+        alError: manejarErrorCotizacion,
+      );
     }
     return const SizedBox(height: 160);
   }

@@ -69,6 +69,135 @@ Map<String, dynamic> leerFormularioCotizacion(Map<String, TextEditingController>
   return {'datos': datos, 'errores': errores, 'invalidos': invalidos};
 }
 
+Map<String, TextEditingController> crearCamposCotizacion() {
+  return {
+    'largo': TextEditingController(),
+    'alto': TextEditingController(),
+    'ancho': TextEditingController(),
+    'numero_paquetes': TextEditingController(text: '1'),
+    'referencia': TextEditingController(),
+  };
+}
+
+Map<String, FocusNode> crearFocosCotizacion() {
+  return {
+    'largo': FocusNode(),
+    'alto': FocusNode(),
+    'ancho': FocusNode(),
+    'numero_paquetes': FocusNode(),
+    'referencia': FocusNode(),
+  };
+}
+
+class CamposCotizacion extends StatelessWidget {
+  final Map<String, TextEditingController> campos;
+  final Map<String, FocusNode> focos;
+  final String tipo;
+  final String region;
+  final Set<String> invalidos;
+  final ValueChanged<String> alCambiarCampo;
+  final ValueChanged<String> alCambiarTipo;
+  final ValueChanged<String> alCambiarRegion;
+  final VoidCallback alEnviar;
+
+  const CamposCotizacion({
+    super.key,
+    required this.campos,
+    required this.focos,
+    required this.tipo,
+    required this.region,
+    required this.invalidos,
+    required this.alCambiarCampo,
+    required this.alCambiarTipo,
+    required this.alCambiarRegion,
+    required this.alEnviar,
+  });
+
+  Widget campo(String nombre, {bool decimal = true, int? maximo}) {
+    return CampoRetro(
+      controlador: campos[nombre]!,
+      foco: focos[nombre],
+      soloNumeros: nombre != 'referencia',
+      maximo: maximo,
+      invalido: invalidos.contains(nombre),
+      teclado: nombre == 'referencia' ? null : TextInputType.numberWithOptions(decimal: decimal),
+      alCambiar: (_) => alCambiarCampo(nombre),
+      alEnviar: (_) => alEnviar(),
+    );
+  }
+
+  Widget conEtiqueta(String etiqueta, Widget hijo) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [EtiquetaCampo(etiqueta), hijo]);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        GrupoCampos(
+          titulo: 'Medidas de cada paquete (cm)',
+          child: Row(
+            children: [
+              Expanded(child: conEtiqueta('Largo', campo('largo'))),
+              const SizedBox(width: 8),
+              Expanded(child: conEtiqueta('Alto', campo('alto'))),
+              const SizedBox(width: 8),
+              Expanded(child: conEtiqueta('Ancho', campo('ancho'))),
+            ],
+          ),
+        ),
+        GrupoCampos(
+          titulo: 'Envío',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: conEtiqueta(
+                      'Tipo de envío',
+                      SelectorRetro(
+                        valor: tipo,
+                        opciones: opcionesTipo,
+                        invalido: invalidos.contains('tipo_envio'),
+                        alCambiar: alCambiarTipo,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: conEtiqueta(
+                      'Región',
+                      SelectorRetro(
+                        valor: region,
+                        opciones: opcionesRegion,
+                        invalido: invalidos.contains('region_envio'),
+                        alCambiar: alCambiarRegion,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const EtiquetaCampo('Número de paquetes'),
+              Row(
+                children: [
+                  Expanded(child: campo('numero_paquetes', decimal: false)),
+                  const SizedBox(width: 8),
+                  const Expanded(child: SizedBox()),
+                ],
+              ),
+              const EtiquetaCampo('Referencia', opcional: '(opcional)'),
+              campo('referencia', maximo: 200),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class NuevaCotizacion extends StatefulWidget {
   final ValueChanged<String> ponerEstado;
   final VoidCallback alGuardar;
@@ -80,20 +209,8 @@ class NuevaCotizacion extends StatefulWidget {
 }
 
 class _NuevaCotizacionState extends State<NuevaCotizacion> {
-  final campos = {
-    'largo': TextEditingController(),
-    'alto': TextEditingController(),
-    'ancho': TextEditingController(),
-    'numero_paquetes': TextEditingController(text: '1'),
-    'referencia': TextEditingController(),
-  };
-  final focos = {
-    'largo': FocusNode(),
-    'alto': FocusNode(),
-    'ancho': FocusNode(),
-    'numero_paquetes': FocusNode(),
-    'referencia': FocusNode(),
-  };
+  final campos = crearCamposCotizacion();
+  final focos = crearFocosCotizacion();
   final llaveResultado = GlobalKey();
 
   String tipo = 'Basico';
@@ -215,24 +332,6 @@ class _NuevaCotizacionState extends State<NuevaCotizacion> {
     }
   }
 
-  Widget campoNumero(String nombre, String etiqueta) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        EtiquetaCampo(etiqueta),
-        CampoRetro(
-          controlador: campos[nombre]!,
-          foco: focos[nombre],
-          soloNumeros: true,
-          invalido: invalidos.contains(nombre),
-          teclado: const TextInputType.numberWithOptions(decimal: true),
-          alCambiar: (_) => alCambiarFormulario(nombre),
-          alEnviar: (_) => guardarCotizacion(),
-        ),
-      ],
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final chica = MediaQuery.sizeOf(context).width <= 700;
@@ -240,92 +339,22 @@ class _NuevaCotizacionState extends State<NuevaCotizacion> {
     final formulario = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        GrupoCampos(
-          titulo: 'Medidas de cada paquete (cm)',
-          child: Row(
-            children: [
-              Expanded(child: campoNumero('largo', 'Largo')),
-              const SizedBox(width: 8),
-              Expanded(child: campoNumero('alto', 'Alto')),
-              const SizedBox(width: 8),
-              Expanded(child: campoNumero('ancho', 'Ancho')),
-            ],
-          ),
-        ),
-        GrupoCampos(
-          titulo: 'Envío',
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        const EtiquetaCampo('Tipo de envío'),
-                        SelectorRetro(
-                          valor: tipo,
-                          opciones: opcionesTipo,
-                          invalido: invalidos.contains('tipo_envio'),
-                          alCambiar: (valor) {
-                            tipo = valor;
-                            alCambiarFormulario('tipo_envio');
-                          },
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        const EtiquetaCampo('Región'),
-                        SelectorRetro(
-                          valor: region,
-                          opciones: opcionesRegion,
-                          invalido: invalidos.contains('region_envio'),
-                          alCambiar: (valor) {
-                            region = valor;
-                            alCambiarFormulario('region_envio');
-                          },
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const EtiquetaCampo('Número de paquetes'),
-              Row(
-                children: [
-                  Expanded(
-                    child: CampoRetro(
-                      controlador: campos['numero_paquetes']!,
-                      foco: focos['numero_paquetes'],
-                      soloNumeros: true,
-                      invalido: invalidos.contains('numero_paquetes'),
-                      teclado: TextInputType.number,
-                      alCambiar: (_) => alCambiarFormulario('numero_paquetes'),
-                      alEnviar: (_) => guardarCotizacion(),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  const Expanded(child: SizedBox()),
-                ],
-              ),
-              const EtiquetaCampo('Referencia', opcional: '(opcional)'),
-              CampoRetro(
-                controlador: campos['referencia']!,
-                foco: focos['referencia'],
-                maximo: 200,
-                invalido: invalidos.contains('referencia'),
-                alCambiar: (_) => alCambiarFormulario('referencia'),
-                alEnviar: (_) => guardarCotizacion(),
-              ),
-            ],
-          ),
+        CamposCotizacion(
+          campos: campos,
+          focos: focos,
+          tipo: tipo,
+          region: region,
+          invalidos: invalidos,
+          alCambiarCampo: alCambiarFormulario,
+          alCambiarTipo: (valor) {
+            tipo = valor;
+            alCambiarFormulario('tipo_envio');
+          },
+          alCambiarRegion: (valor) {
+            region = valor;
+            alCambiarFormulario('region_envio');
+          },
+          alEnviar: guardarCotizacion,
         ),
         AvisoCampo(errores: errores),
         Padding(
