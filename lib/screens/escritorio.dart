@@ -17,6 +17,8 @@ import 'editar_cotizacion.dart';
 import 'mis_cotizaciones.dart';
 import 'nueva_cotizacion.dart';
 import 'perfil.dart';
+import 'registro.dart';
+import 'tarifas.dart';
 
 const datosVentanas = {
   'nueva': {'titulo': 'Nueva cotización', 'icono': 'assets/img/paquete.svg', 'ancho': 760.0},
@@ -68,6 +70,7 @@ class EstadoEscritorio extends State<Escritorio> {
   Map<String, dynamic>? cotizacionEditando;
   int versionEdicion = 0;
   int pedidosPassword = 0;
+  int cambiosRegistro = 0;
 
   int contadorAperturas = 0;
   bool menuAbierto = false;
@@ -85,6 +88,17 @@ class EstadoEscritorio extends State<Escritorio> {
       titulos[nombre] = datosVentanas[nombre]!['titulo'] as String;
     }
     actualizarNombreMenu();
+    alCambiarRegistro = () {
+      if (mounted) {
+        setState(() => cambiosRegistro = cambiosRegistro + 1);
+      }
+    };
+  }
+
+  @override
+  void dispose() {
+    alCambiarRegistro = null;
+    super.dispose();
   }
 
   bool esPantallaChica() {
@@ -498,7 +512,10 @@ class EstadoEscritorio extends State<Escritorio> {
         alActualizarUsuario: actualizarNombreMenu,
       );
     }
-    return const SizedBox(height: 160);
+    if (nombre == 'tarifas') {
+      return Tarifas(recargas: vecesAbierta['tarifas'] ?? 0, ponerEstado: (texto) => ponerEstado('tarifas', texto));
+    }
+    return Registro(cambios: cambiosRegistro, llena: maximizadas.contains('registro') || esPantallaChica());
   }
 
   Widget construirVentana(String nombre, bool chica, String? activa) {
@@ -518,7 +535,7 @@ class EstadoEscritorio extends State<Escritorio> {
             icono: datosVentanas[nombre]!['icono'] as String,
             activa: nombre == activa,
             llenar: llena || tamano != null,
-            textoEstado: estados[nombre],
+            textoEstado: nombre == 'registro' ? textoRegistro() : estados[nombre],
             alMinimizar: () => minimizarVentana(nombre),
             alMaximizar: chica ? null : () => alternarMaximizar(nombre),
             alCerrar: () => cerrarVentana(nombre),
